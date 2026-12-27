@@ -99,4 +99,14 @@ select, input[type="number"] { padding: 8px 10px; border-radius: 8px; border: 1p
 @media (max-width: 600px) {
   .icon-grid { grid-template-columns: repeat(2, 1fr); }
   .khatma-grid { grid-template-columns: repeat(5, 1fr); }
+}.install-banner {
+  background: #fef3c7;
+  color: #78350f;
+  border-bottom: 1px solid #f59e0b;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
 }

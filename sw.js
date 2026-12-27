@@ -1,4 +1,4 @@
-const CACHE_NAME = "rafeeq-ramadan-v9";
+const CACHE_NAME = "rafeeq-ramadan-v10";
 const ASSETS = ["./", "./index.html", "./style.css", "./script.js", "./manifest.json"];
 
 self.addEventListener("install", (e) => {

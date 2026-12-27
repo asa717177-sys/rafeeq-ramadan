@@ -437,4 +437,27 @@ document.getElementById("testNotifyBtn").onclick = () => {
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
-}
+}let deferredPrompt = null;
+const installBanner = document.getElementById("installBanner");
+const installAppBtn = document.getElementById("installAppBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBanner) installBanner.style.display = "flex";
+});
+
+installAppBtn?.addEventListener("click", async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (installBanner) installBanner.style.display = "none";
+  } else {
+    alert("افتح القائمة (⋮) في Chrome واختر Install app أو Add to Home screen.");
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  if (installBanner) installBanner.style.display = "none";
+});
