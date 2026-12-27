@@ -1,15 +1,10 @@
 {
-  "name": "رفيق رمضان - أذكار، مصحف، تفسير ومواقيت الصلاة",
+  "name": "رفيق رمضان",
   "short_name": "رفيق رمضان",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#09131d",
-  "theme_color": "#145c4c",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/4358/4358667.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "background_color": "#f3f6f8",
+  "theme_color": "#0f766e",
+  "lang": "ar",
+  "dir": "rtl"
 }

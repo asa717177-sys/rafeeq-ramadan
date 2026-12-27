@@ -3,122 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
   <title>رفيق رمضان</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#09131d" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="top-bar">
+  <header class="app-header">
+    <div class="brand">
+      <span class="crown">☪</span>
       <div>
-        <h1>🌙 رفيق رمضان</h1>
-        <p id="hijri-date">جاري تحميل التاريخ...</p>
+        <h1>رفيق رمضان</h1>
+        <p id="dateLine">جاري تحميل التاريخ...</p>
       </div>
-      <button id="install-btn" class="install-btn" hidden>تثبيت</button>
-    </header>
+    </div>
+    <div class="city-box">
+      <input id="cityInput" type="text" value="Diyarb Negm" aria-label="المدينة" />
+      <button id="saveCityBtn" type="button">تحديث</button>
+    </div>
+  </header>
 
-    <nav class="tabs" aria-label="الأقسام الرئيسية">
-      <button class="tab-btn active" data-tab="azkar">الأذكار</button>
-      <button class="tab-btn" data-tab="quran">المصحف</button>
-      <button class="tab-btn" data-tab="tafsir">التفسير</button>
-      <button class="tab-btn" data-tab="duas">الأدعية</button>
-      <button class="tab-btn" data-tab="prayers">الصلاة</button>
+  <section class="prayer-strip" aria-label="مواقيت الصلاة">
+    <div class="prayer-grid" id="prayerGrid"></div>
+    <div class="night-bar" id="nightBar">منتصف الليل: --:-- | الثلث الأخير: --:--</div>
+  </section>
+
+  <main class="container">
+    <nav class="icon-grid" id="navGrid">
+      <button class="tile active" data-tab="quran"><span>📖</span><strong>المصحف</strong></button>
+      <button class="tile" data-tab="tafsir"><span>📚</span><strong>التفسير</strong></button>
+      <button class="tile" data-tab="azkar"><span>☀️</span><strong>الأذكار</strong></button>
+      <button class="tile" data-tab="tasbeeh"><span>📿</span><strong>السبحة</strong></button>
+      <button class="tile" data-tab="dua"><span>🤲</span><strong>الأدعية</strong></button>
+      <button class="tile" data-tab="khatma"><span>🕌</span><strong>الختمة</strong></button>
+      <button class="tile" data-tab="qibla"><span>🧭</span><strong>القبلة</strong></button>
+      <button class="tile" data-tab="zakat"><span>🧮</span><strong>الزكاة</strong></button>
+      <button class="tile" data-tab="alerts"><span>🔔</span><strong>الأذان والتنبيه</strong></button>
     </nav>
 
-    <!-- الأذكار -->
-    <section id="azkar-tab" class="tab-panel active">
-      <div class="cats" role="tablist">
-        <button class="cat-btn active" data-cat="ramadan">رمضان</button>
-        <button class="cat-btn" data-cat="morning">الصباح</button>
-        <button class="cat-btn" data-cat="evening">المساء</button>
-        <button class="cat-btn" data-cat="tasbeeh">مسبحة</button>
+    <!-- المصحف فقط -->
+    <section id="tab-quran" class="panel active">
+      <div class="panel-head">
+        <h2>المصحف الشريف (114 سورة)</h2>
+        <div class="controls">
+          <select id="quranSurahSelect" aria-label="سورة المصحف"></select>
+          <button id="cacheSurahBtn" type="button">حفظ السورة بدون نت</button>
+        </div>
       </div>
 
-      <article class="card">
-        <p id="zekr-text" class="zekr-text"></p>
-        <button id="counter-btn" class="counter-ring" type="button" aria-label="عداد الذكر">
-          <span id="count">0</span>
-        </button>
-        <p class="meta">الهدف: <strong id="target">33</strong> • الذكر <span id="index-label">1/1</span></p>
-      </article>
+      <div class="audio-bar">
+        <select id="reciterSelect" aria-label="القارئ">
+          <option value="ar.alafasy">مشاري راشد العفاسي</option>
+          <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
+          <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد</option>
+          <option value="ar.husary">محمود خليل الحصري</option>
+        </select>
+        <button id="playSurahBtn" type="button" class="primary">تشغيل السورة</button>
+        <button id="stopAudioBtn" type="button">إيقاف</button>
+      </div>
 
-      <div class="actions">
-        <button id="next-btn" class="btn primary" type="button">التالي</button>
-        <button id="reset-btn" class="btn ghost" type="button">تصفير</button>
+      <div id="quranContainer" class="quran-list quran-only">جاري التحميل...</div>
+    </section>
+
+    <!-- التفسير لوحده -->
+    <section id="tab-tafsir" class="panel">
+      <div class="panel-head">
+        <h2>التفسير مستقل</h2>
+        <div class="controls">
+          <select id="tafsirSurahSelect" aria-label="سورة التفسير"></select>
+          <select id="tafsirSelect" aria-label="نوع التفسير">
+            <option value="ar.muyassar">التفسير الميسر</option>
+            <option value="ar.jalalayn">تفسير الجلالين</option>
+          </select>
+        </div>
+      </div>
+      <div id="tafsirContainer" class="cards" style="margin-top:14px;">جاري التحميل...</div>
+    </section>
+
+    <!-- الأذكار + إضافة ذكر -->
+    <section id="tab-azkar" class="panel">
+      <div class="sub-tabs">
+        <button class="sub-btn active" data-azkar="ramadan">أذكار رمضان</button>
+        <button class="sub-btn" data-azkar="morning">أذكار الصباح</button>
+        <button class="sub-btn" data-azkar="evening">أذكار المساء</button>
+      </div>
+
+      <form id="addAzkarForm" class="add-form">
+        <input id="newAzkarTitle" type="text" placeholder="عنوان الذكر (مثال: ذكر إضافي)" required />
+        <input id="newAzkarText" type="text" placeholder="نص الذكر..." required />
+        <input id="newAzkarRepeat" type="number" min="1" value="3" style="width:90px;" aria-label="التكرار" />
+        <button type="submit" class="primary">إضافة ذكر</button>
+      </form>
+
+      <div id="azkarContainer" class="cards"></div>
+    </section>
+
+    <!-- السبحة + إضافة ذكر للسبحة -->
+    <section id="tab-tasbeeh" class="panel">
+      <h2>السبحة الرقمية</h2>
+      <form id="addTasbeehForm" class="add-form">
+        <input id="newTasbeehInput" type="text" placeholder="أضف ذكراً جديداً للسبحة..." required />
+        <button type="submit" class="primary">إضافة للسبحة</button>
+      </form>
+      <div class="tasbeeh-presets" id="tasbeehPresets"></div>
+      <div class="tasbeeh-box">
+        <p id="tasbeehPhrase">سبحان الله</p>
+        <div id="tasbeehCount" class="count">0</div>
+        <div class="actions">
+          <button id="tasbeehInc" type="button" class="primary">سبّح (+1)</button>
+          <button id="tasbeehReset" type="button">تصفير</button>
+        </div>
       </div>
     </section>
 
-    <!-- المصحف والورد -->
-    <section id="quran-tab" class="tab-panel">
-      <article class="card werd-box">
-        <div class="werd-head">
-          <div>
-            <strong>الورد اليومي</strong>
-            <p id="werd-status" class="muted-sm">لم يتم تسجيل ورد اليوم بعد</p>
-          </div>
-          <button id="werd-done-btn" class="btn gold sm" type="button">إتمام الورد</button>
-        </div>
-        <div class="werd-stats">
-          <span>الأيام المنجزة: <strong id="werd-days">0</strong></span>
-          <span>آخر قراءة: <strong id="last-surah">الفاتحة</strong></span>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="quran-controls">
-          <select id="surah-select" aria-label="اختر السورة"></select>
-          <button id="load-surah-btn" class="btn primary sm" type="button">فتح</button>
-        </div>
-        <div id="quran-verses" class="quran-verses">جاري تحميل السورة...</div>
-      </article>
+    <!-- الأدعية + إضافة دعاء -->
+    <section id="tab-dua" class="panel">
+      <h2>أدعية مختارة</h2>
+      <form id="addDuaForm" class="add-form">
+        <input id="newDuaTitle" type="text" placeholder="عنوان الدعاء (مثال: دعاء السفر)" required />
+        <input id="newDuaText" type="text" placeholder="نص الدعاء..." required />
+        <button type="submit" class="primary">إضافة دعاء</button>
+      </form>
+      <div id="duaContainer" class="cards"></div>
     </section>
 
-    <!-- تفسير القرآن -->
-    <section id="tafsir-tab" class="tab-panel">
-      <article class="card">
-        <div class="tafsir-controls">
-          <select id="tafsir-surah" aria-label="سورة التفسير"></select>
-          <input id="tafsir-ayah" type="number" min="1" value="1" aria-label="رقم الآية" />
-          <button id="load-tafsir-btn" class="btn gold sm" type="button">عرض</button>
-        </div>
-        <div id="tafsir-box" class="tafsir-box">اختر سورة ورقم آية لعرض التفسير.</div>
-      </article>
+    <section id="tab-khatma" class="panel">
+      <h2>متابعة الختمة</h2>
+      <p>الأجزاء المنجزة: <strong id="khatmaCount">0</strong> / 30</p>
+      <div id="khatmaGrid" class="khatma-grid"></div>
     </section>
 
-    <!-- الأدعية -->
-    <section id="duas-tab" class="tab-panel">
-      <div class="cats duas-cats">
-        <button class="dua-cat-btn active" data-dua-cat="ramadan">رمضان</button>
-        <button class="dua-cat-btn" data-dua-cat="iftar">الإفطار والسحور</button>
-        <button class="dua-cat-btn" data-dua-cat="rizq">الرزق والفرج</button>
+    <section id="tab-qibla" class="panel">
+      <h2>اتجاه القبلة</h2>
+      <p id="qiblaInfo">اضغط لحساب الاتجاه من موقعك الحالي.</p>
+      <button id="qiblaBtn" type="button" class="primary">حساب القبلة</button>
+    </section>
+
+    <section id="tab-zakat" class="panel">
+      <h2>حاسبة الزكاة (2.5%)</h2>
+      <div class="zakat-form">
+        <input id="wealthInput" type="number" min="0" placeholder="أدخل قيمة المال المدخر" />
+        <button id="calcZakatBtn" type="button" class="primary">احسب</button>
       </div>
-      <div id="duas-list" class="duas-list"></div>
+      <p id="zakatResult"></p>
     </section>
 
-    <!-- مواقيت الصلاة والتذكير -->
-    <section id="prayers-tab" class="tab-panel">
-      <article class="card">
-        <form id="city-form" class="city-form">
-          <input id="city-input" type="text" value="Diyarb Negm" placeholder="المدينة بالإنجليزية مثل Diyarb Negm" required />
-          <button type="submit" class="btn gold">تحديث</button>
-        </form>
-
-        <div class="reminder-bar">
-          <div>
-            <strong>تذكير مواقيت الصلاة</strong>
-            <p id="reminder-status" class="muted-sm">يعمل أثناء فتح التطبيق أو في الخلفية المسموحة</p>
-          </div>
-          <div class="reminder-actions">
-            <button id="enable-reminder-btn" class="btn primary sm" type="button">تفعيل</button>
-            <button id="test-reminder-btn" class="btn ghost sm" type="button">تجربة</button>
-          </div>
-        </div>
-
-        <ul id="prayer-list" class="prayer-list">
-          <li>جاري التحميل...</li>
-        </ul>
-      </article>
+    <section id="tab-alerts" class="panel">
+      <h2>الأذان والإشعارات</h2>
+      <div class="audio-bar">
+        <button id="playAdhanBtn" type="button" class="primary">تشغيل الأذان</button>
+        <button id="stopAdhanBtn" type="button">إيقاف الأذان</button>
+      </div>
+      <div class="actions" style="justify-content:flex-start;margin-top:12px;">
+        <button id="notifyBtn" type="button" class="primary">تفعيل الإشعارات</button>
+        <button id="testNotifyBtn" type="button">تجربة إشعار</button>
+      </div>
+      <label class="check-row">
+        <input id="autoAdhanCheck" type="checkbox" checked />
+        تنبيه صوتي عند دخول وقت الصلاة أثناء فتح التطبيق
+      </label>
+      <p id="notifyStatus"></p>
     </section>
   </main>
 
